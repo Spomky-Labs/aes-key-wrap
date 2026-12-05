@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AESKW\Tests;
 
 use AESKW\A128KW;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use const STR_PAD_LEFT;
 
@@ -20,6 +21,7 @@ final class JWETest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function cEKEncryption(): void
     {
         // The KEK
