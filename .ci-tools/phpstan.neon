@@ -1,0 +1,12 @@
+parameters:
+	level: max
+	paths:
+		- %currentWorkingDirectory%/src
+
+includes:
+	- %currentWorkingDirectory%/.ci-tools/phpstan-baseline.neon
+	- %rootDir%/conf/bleedingEdge.neon
+	- %rootDir%/../phpstan-beberlei-assert/extension.neon
+	- %rootDir%/../phpstan-deprecation-rules/rules.neon
+	- %rootDir%/../phpstan-phpunit/extension.neon
+	- %rootDir%/../phpstan-strict-rules/rules.neon

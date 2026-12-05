@@ -73,24 +73,21 @@ What is trusted:
 
 ## How to exercise it
 
-The image has PHP 8.4 with the openssl and mbstring extensions, the dependencies of `composer.json` in `vendor/`
-(PHPUnit 9 among them), and the QA tools of the phpqa image on the `PATH`. `composer.json` allows PHP 8.0 and later.
-Run the tests with the PHPUnit 9 of `vendor/`, from `/src`:
+The image has PHP 8.4 with the openssl and mbstring extensions, the autoloader of `composer.json` in `vendor/` (the
+library has no dependency), and the QA tools of the phpqa image, PHPUnit among them, on the `PATH`. `composer.json`
+allows PHP 8.0 and later. Run the tests as the CI does, from `/src`:
 
-    vendor/bin/phpunit
-    vendor/bin/phpunit --filter ExceptionTest
+    composer exec -- phpunit-11 --configuration .ci-tools/phpunit.xml.dist
+    composer exec -- phpunit-11 --configuration .ci-tools/phpunit.xml.dist --filter ExceptionTest
 
-`phpunit.xml.dist` and the `@test` annotations are written for PHPUnit 9; the `phpunit-11` of the image runs them
-but reports them as deprecated. `thecodingmachine/safe` 1.x, installed for `infection/infection` 0.25, prints PHP 8.4
-deprecation notices ("Implicitly marking parameter ... as nullable") whenever `vendor/autoload.php` is loaded. They
-come from that dev tool, not from this library, and do not change the result. The configuration turns PHP warnings
-and notices raised during a test into test errors.
+The configuration makes the run fail when a test raises a PHP warning or notice, and lists the tests that did.
 
 - The tests are in `tests/`: `RFC3394Test.php` and `RFC5649Test.php` replay the test vectors of both RFCs,
   `One64BitBlockTest.php` the wrap of a single 64-bit block, `JWETest.php` the A128KW example of the JWE
   specification, and `ExceptionTest.php` the inputs that must be rejected.
 - A reproducer goes into `ExceptionTest.php` or a new file in `tests/` (namespace `AESKW\Tests`) whose name ends with
-  `Test.php`, as only those files are run.
+  `Test.php`, as only those files are run. A test method carries both the `#[Test]` attribute, for PHPUnit 10 and
+  later, and the `@test` annotation, for the PHPUnit 9 the CI runs on PHP 8.0 and 8.1.
 - `tests/Performance.php` is a benchmark, not a test, and PHPUnit does not run it.
 
 ## How we rate severity
@@ -116,15 +113,14 @@ threat models of the projects that depend on it, `web-auth/cose-lib` first.
 ## Anything to leave alone
 
 - Bugs in PHP, OpenSSL and mbstring: they are separate projects. A misuse of them by this library is in scope.
-- The dev tools of `composer.json` (PHPUnit, PHPStan, ECS, Rector, Infection) and what they print.
+- The QA tools of the phpqa image (PHPUnit, PHPStan, ECS, Rector, Infection) and what they print.
 - Reports that need the attacker to choose the KEK, the key given to `wrap()` or the mode: they are trusted.
 - The documented behaviours beyond RFC 3394: the RFC 3394 mode accepts "one or more 64-bit blocks" (docblock of
   `Wrapper::wrap()`) and wraps a single block with one AES operation (`tests/One64BitBlockTest.php`), and `unwrap()`
   with `$padding_enabled` true also accepts the RFC 3394 initial value, as the docblock of `Wrapper::unwrap()` states.
 - The cost that the RFCs define: `wrap()` and `unwrap()` perform six AES block operations per 64-bit block. A report
   about a large input is in scope only when the cost grows faster than its length.
-- `tests/`, `doc/`, `.github/`, `Makefile` and the configuration of the QA tools (`ecs.php`, `rector.php`,
-  `phpstan.neon`, `infection.json`, `.php_cs.dist`).
+- `tests/`, `doc/`, `.github/` and the configuration of the QA tools (`.ci-tools/`, `castor.php`).
 
 ## Reports
 

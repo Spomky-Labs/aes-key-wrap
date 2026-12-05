@@ -21,6 +21,13 @@ May be asked to squash your commits too. This is used to "clean" your Pull Reque
 Run test suite
 ------------
 
-* install composer: `curl -s http://getcomposer.org/installer | php`
-* install dependencies: `php composer.phar install`
-* run tests: `vendor/bin/phpunit`
+The QA tools (PHPUnit, PHPStan, ECS, Rector, Infection...) are not dependencies of the project: they come with the
+[`ghcr.io/spomky-labs/phpqa`](https://github.com/Spomky-Labs/phpqa) Docker image, and
+[Castor](https://castor.jolicode.com) runs them in it. Their configuration is in `.ci-tools/`.
+
+* install dependencies: `composer install`
+* run tests: `castor phpunit`
+* check the code: `castor phpstan`, `castor ecs` and `castor rector`
+* fix the coding style and apply the Rector rules: `castor prepare-pr`
+
+`PHP_VERSION=8.2 castor phpunit` runs the tests with another version of PHP.
