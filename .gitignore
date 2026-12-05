@@ -1,2 +1,10 @@
 .phpunit.result.cache
 composer.lock
+/vendor/
+
+# QA tools (castor and the phpqa image)
+/.castor.stub.php
+/.ci-tools/coverage/
+/.phpunit.cache/
+/infection.txt
+/tmp-phpqa/

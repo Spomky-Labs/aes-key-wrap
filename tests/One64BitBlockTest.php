@@ -7,6 +7,7 @@ namespace AESKW\Tests;
 use AESKW\A128KW;
 use AESKW\A192KW;
 use AESKW\A256KW;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,6 +22,7 @@ final class One64BitBlockTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function wrap64BitsKeyDataWith128BitKEK(): void
     {
         $kek = hex2bin('000102030405060708090A0B0C0D0E0F');
@@ -35,6 +37,7 @@ final class One64BitBlockTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function wrap64BitsKeyDataWith192BitKEK(): void
     {
         $kek = hex2bin('000102030405060708090A0B0C0D0E0F1011121314151617');
@@ -49,6 +52,7 @@ final class One64BitBlockTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function wrap64BitsKeyDataWith256BitKEK(): void
     {
         $kek = hex2bin('000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F');

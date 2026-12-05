@@ -1,0 +1,277 @@
+name: 📁 PHP CI & Docker Build
+
+on:
+  push:
+    branches:
+      - master
+  pull_request: ~
+  workflow_dispatch: ~
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+# No job of this workflow writes anything back to the repository: reading the code is all the
+# GITHUB_TOKEN is needed for.
+permissions:
+  contents: read
+
+jobs:
+  pre_checks:
+    name: "0️⃣ Pre-checks"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Check file permissions"
+        run: |
+          EXECUTABLE=$(find . -type f -not -path './.git/*' -executable)
+          if [[ -n "$EXECUTABLE" ]]; then
+            echo "Found files with executable permission:"
+            echo "$EXECUTABLE"
+            exit 1
+          fi
+
+  prepare_dependencies:
+    name: "📦 Prepare Composer Dependencies"
+    needs: [pre_checks]
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/spomky-labs/phpqa:8.4
+    outputs:
+      cache-key: ${{ steps.cache-key-generator.outputs.key }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: cache-key-generator
+        run: echo "key=composer-${{ runner.os }}-${{ hashFiles('composer.json') }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            vendor
+            ~/.composer/cache
+          key: ${{ steps.cache-key-generator.outputs.key }}
+          restore-keys: |
+            composer-${{ runner.os }}-
+
+      - uses: ramsey/composer-install@v4
+        with:
+          dependency-versions: highest
+          composer-options: --optimize-autoloader
+
+  phpstan:
+    name: "1️⃣ Static Analysis (PHPStan)"
+    needs: [prepare_dependencies]
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/spomky-labs/phpqa:8.4
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            vendor
+            ~/.composer/cache
+          key: ${{ needs.prepare_dependencies.outputs.cache-key }}
+      - run: castor phpstan
+
+  ecs:
+    name: "2️⃣ Coding Standards (ECS)"
+    needs: [prepare_dependencies]
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/spomky-labs/phpqa:8.4
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            vendor
+            ~/.composer/cache
+          key: ${{ needs.prepare_dependencies.outputs.cache-key }}
+      - run: castor ecs
+
+  rector:
+    name: "3️⃣ Refactoring (Rector)"
+    needs: [prepare_dependencies]
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/spomky-labs/phpqa:8.4
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            vendor
+            ~/.composer/cache
+          key: ${{ needs.prepare_dependencies.outputs.cache-key }}
+      - run: castor rector
+
+  validate:
+    name: "4️⃣ Validate composer.json"
+    needs: [prepare_dependencies]
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/spomky-labs/phpqa:8.4
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            vendor
+            ~/.composer/cache
+          key: ${{ needs.prepare_dependencies.outputs.cache-key }}
+      - run: |
+          composer dump-autoload --optimize --strict-psr
+          composer validate --strict
+          composer normalize --dry-run --diff || true
+
+  lint:
+    name: "5️⃣ Syntax Check"
+    needs: [prepare_dependencies]
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/spomky-labs/phpqa:8.4
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: composer exec -- parallel-lint src tests
+
+  check_licenses:
+    name: "6️⃣ License Check"
+    needs: [prepare_dependencies]
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/spomky-labs/phpqa:8.4
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            vendor
+            ~/.composer/cache
+          key: ${{ needs.prepare_dependencies.outputs.cache-key }}
+      - run: castor check-licenses
+
+  tests:
+    name: "🧪 Unit & Functional Tests (PHP ${{ matrix.php-version }})"
+    needs:
+      - prepare_dependencies
+      - phpstan
+      - ecs
+      - rector
+      - lint
+      - validate
+      - check_licenses
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.2', '8.3', '8.4', '8.5', '8.6']
+    container:
+      image: ghcr.io/spomky-labs/phpqa:${{ matrix.php-version }}
+    env:
+      XDEBUG_MODE: 'off'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # The library depends on nothing but PHP and two of its extensions: the lowest and the highest dependencies are
+      # the same, so the matrix has no "Lowest Deps" variant.
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress
+
+      # PHPUnit is invoked directly rather than through `castor phpunit`: castor itself requires PHP >= 8.4 and this
+      # job also runs on the older versions of the matrix. Coverage is produced by the mutation testing job.
+      - name: Run PHPUnit
+        run: composer exec -- phpunit-11 --configuration .ci-tools/phpunit.xml.dist
+
+  # The phpqa images start at PHP 8.2, while the library supports PHP 8.0: this job runs the suite on 8.0 and 8.1
+  # outside of them, with the PHAR of PHPUnit 9, the last major that supports PHP 8.0. PHPUnit 9 does not accept the
+  # configuration of PHPUnit 11, hence the separate phpunit-9.xml.dist.
+  tests_legacy:
+    name: "🧪 Unit & Functional Tests (PHP ${{ matrix.php-version }})"
+    needs:
+      - prepare_dependencies
+      - phpstan
+      - ecs
+      - rector
+      - lint
+      - validate
+      - check_licenses
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.0', '8.1']
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@2.40.0
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mbstring, openssl
+          tools: composer, phpunit:9
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress
+
+      - name: Run PHPUnit
+        run: phpunit --configuration .ci-tools/phpunit-9.xml.dist
+
+  infection:
+    name: "🧬 Mutation Testing"
+    needs: [tests, tests_legacy]
+    if: ${{ github.event_name == 'push' && github.ref_name == 'master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/spomky-labs/phpqa:8.4
+    env:
+      XDEBUG_MODE: coverage
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress
+      - name: Run PHPUnit
+        run: castor phpunit
+      - name: Execute Infection
+        run: castor infect
+
+  exported_files:
+    name: "7️⃣ Exported Files Check"
+    needs: [pre_checks]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check exported files
+        run: |
+          EXPECTED="LICENSE,SECURITY.md,composer.json"
+          CURRENT="$(git archive HEAD | tar --list --exclude="src" --exclude="src/*" | paste -s -d ",")"
+          echo "CURRENT  = ${CURRENT}"
+          echo "EXPECTED = ${EXPECTED}"
+          test "${CURRENT}" == "${EXPECTED}"

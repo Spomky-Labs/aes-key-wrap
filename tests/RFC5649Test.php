@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AESKW\Tests;
 
 use AESKW\A192KW;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,6 +20,7 @@ final class RFC5649Test extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function wrap20BytesKeyDataWith192BitKEK(): void
     {
         $kek = hex2bin('5840df6e29b02af1ab493b705bf16ea1ae8338f4dcc176a8');
@@ -33,6 +35,7 @@ final class RFC5649Test extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function wrap7BytesKeyDataWith192BitKEK(): void
     {
         $kek = hex2bin('5840df6e29b02af1ab493b705bf16ea1ae8338f4dcc176a8');

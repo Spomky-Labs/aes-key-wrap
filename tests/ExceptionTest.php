@@ -7,6 +7,7 @@ namespace AESKW\Tests;
 use AESKW\A128KW;
 use AESKW\A192KW;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,6 +22,7 @@ final class ExceptionTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function integrityCheckFailed(): void
     {
         $this->expectExceptionMessage('Integrity check failed');
@@ -34,6 +36,7 @@ final class ExceptionTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function a128KWBadKeySize(): void
     {
         $this->expectExceptionMessage('Bad key size');
@@ -47,6 +50,7 @@ final class ExceptionTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function a128KWEmptyKey(): void
     {
         $this->expectExceptionMessage('Bad key size');
@@ -60,6 +64,7 @@ final class ExceptionTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function a128KWIntegrityNotVerified(): void
     {
         $this->expectExceptionMessage('Integrity check failed');
@@ -73,6 +78,7 @@ final class ExceptionTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function wrap64BitsKeyDataWith128BitKEK(): void
     {
         $this->expectExceptionMessage('Bad data');
@@ -86,6 +92,7 @@ final class ExceptionTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function badData(): void
     {
         $this->expectExceptionMessage('Integrity check failed');

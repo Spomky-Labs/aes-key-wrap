@@ -1,13 +1,7 @@
 PHP AES Key Wrap
 ================
 
-![Build Status](https://github.com/Spomky-Labs/aes-key-wrap/workflows/Coding%20Standards/badge.svg)
-![Build Status](https://github.com/Spomky-Labs/aes-key-wrap/workflows/Static%20Analyze/badge.svg)
-![Build Status](https://github.com/Spomky-Labs/aes-key-wrap/workflows/Rector%20Checkstyle/badge.svg)
-
-![Build Status](https://github.com/Spomky-Labs/aes-key-wrap/workflows/Unit%20and%20Functional%20Tests/badge.svg)
-
-![Build Status](https://github.com/Spomky-Labs/aes-key-wrap/workflows/Mutation%20Testing/badge.svg)
+[![CI](https://github.com/Spomky-Labs/aes-key-wrap/actions/workflows/ci.yml/badge.svg)](https://github.com/Spomky-Labs/aes-key-wrap/actions/workflows/ci.yml)
 
 [![Latest Stable Version](https://poser.pugx.org/Spomky-Labs/aes-key-wrap/v/stable.png)](https://packagist.org/packages/Spomky-Labs/aes-key-wrap)
 [![Total Downloads](https://poser.pugx.org/Spomky-Labs/aes-key-wrap/downloads.png)](https://packagist.org/packages/Spomky-Labs/aes-key-wrap)
@@ -23,7 +17,7 @@ The release process [is described here](doc/Release.md).
 # Prerequisites
 
 This library needs at least `PHP 8.0`.
-It has been successfully tested using `8.0` and `8.1`.
+It is tested with `8.0` to `8.6`.
 
 # Installation
 

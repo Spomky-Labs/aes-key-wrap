@@ -1,0 +1,37 @@
+parameters:
+	ignoreErrors:
+		-
+			rawMessage: 'Parameter #2 $start of function mb_substr expects int, float|int<0, max> given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/A128KW.php
+
+		-
+			rawMessage: 'Parameter #3 $length of function mb_substr expects int|null, float|int<0, max> given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/A128KW.php
+
+		-
+			rawMessage: 'Parameter #2 $start of function mb_substr expects int, float|int<0, max> given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/A192KW.php
+
+		-
+			rawMessage: 'Parameter #3 $length of function mb_substr expects int|null, float|int<0, max> given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/A192KW.php
+
+		-
+			rawMessage: 'Parameter #2 $start of function mb_substr expects int, float|int<0, max> given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/A256KW.php
+
+		-
+			rawMessage: 'Parameter #3 $length of function mb_substr expects int|null, float|int<0, max> given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/A256KW.php
