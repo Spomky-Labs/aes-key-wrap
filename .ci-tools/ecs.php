@@ -25,7 +25,7 @@ use PhpCsFixer\Fixer\Strict\DeclareStrictTypesFixer;
 use PhpCsFixer\Fixer\Strict\StrictComparisonFixer;
 use PhpCsFixer\Fixer\Strict\StrictParamFixer;
 use PhpCsFixer\Fixer\Whitespace\ArrayIndentationFixer;
-use PhpCsFixer\Fixer\Whitespace\CompactNullableTypehintFixer;
+use PhpCsFixer\Fixer\Whitespace\CompactNullableTypeDeclarationFixer;
 use Symplify\EasyCodingStandard\Config\ECSConfig;
 use Symplify\EasyCodingStandard\ValueObject\Set\SetList;
 
@@ -42,16 +42,16 @@ return ECSConfig::configure()
         SetList::CLEAN_CODE,
         SetList::DOCTRINE_ANNOTATIONS,
         SetList::SPACES,
-        SetList::COMMENTS,
-        SetList::DOCBLOCK,
         SetList::ARRAY,
-        SetList::NAMESPACES,
-        SetList::CONTROL_STRUCTURES,
         SetList::COMMON,
+        SetList::COMMENTS,
+        SetList::CONTROL_STRUCTURES,
+        SetList::DOCBLOCK,
+        SetList::NAMESPACES,
     ])
     ->withRules([
-        StrictComparisonFixer::class,
         StrictParamFixer::class,
+        StrictComparisonFixer::class,
         ArrayIndentationFixer::class,
         OrderedImportsFixer::class,
         ProtectedToPrivateFixer::class,
@@ -60,7 +60,7 @@ return ECSConfig::configure()
         LinebreakAfterOpeningTagFixer::class,
         CombineConsecutiveIssetsFixer::class,
         CombineConsecutiveUnsetsFixer::class,
-        CompactNullableTypehintFixer::class,
+        CompactNullableTypeDeclarationFixer::class,
         NoSuperfluousElseifFixer::class,
         NoSuperfluousPhpdocTagsFixer::class,
         PhpdocTrimConsecutiveBlankLineSeparationFixer::class,

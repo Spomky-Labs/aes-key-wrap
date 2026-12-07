@@ -1,10 +1,15 @@
 .phpunit.result.cache
-composer.lock
-/vendor/
-
-# QA tools (castor and the phpqa image)
+report.md
+*.cache
+*.log
+node_modules
+yarn.lock
+yarn-error.log
+/composer.lock
+/vendor
+infection.txt
 /.castor.stub.php
-/.ci-tools/coverage/
+
 /.phpunit.cache/
-/infection.txt
-/tmp-phpqa/
+/tmp*
+/.ci-tools/coverage
