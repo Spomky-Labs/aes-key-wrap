@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AESKW;
 
 use function count;
+use const E_USER_DEPRECATED;
 use function hex2bin;
 use InvalidArgumentException;
 use function mb_str_split;
@@ -12,13 +13,15 @@ use function openssl_decrypt;
 use function openssl_encrypt;
 use const OPENSSL_RAW_DATA;
 use const OPENSSL_ZERO_PADDING;
+use function sprintf;
 use const STR_PAD_LEFT;
 use const STR_PAD_RIGHT;
+use function trigger_error;
 
 trait AESKW
 {
     /**
-     * @param string $kek             The Key Encryption Key
+     * @param string $kek             The Key Encryption Key: 16, 24 or 32 bytes for A128KW, A192KW or A256KW
      * @param string $key             The key to wrap
      * @param bool   $padding_enabled If false, the key to wrap must be a sequence of one or more 64-bit blocks (RFC3394 compliant), else the key size must be at least one octet (RFC5649 compliant)
      *
@@ -48,12 +51,13 @@ trait AESKW
             }
             $C = array_merge([$A], $R);
         }
+        self::deprecateKekLength($kek);
 
         return implode('', $C);
     }
 
     /**
-     * @param string $kek             The Key Encryption Key
+     * @param string $kek             The Key Encryption Key: 16, 24 or 32 bytes for A128KW, A192KW or A256KW
      * @param string $key             The key to unwrap
      * @param bool   $padding_enabled If false, the AIV check must be RFC3394 compliant, else it must be RFC5649 or RFC3394 compliant
      *
@@ -89,6 +93,7 @@ trait AESKW
         if (self::checkInitialValue($unwrapped, $padding_enabled, $A) === false) {
             throw new InvalidArgumentException('Integrity check failed!');
         }
+        self::deprecateKekLength($kek);
 
         return $unwrapped;
     }
@@ -166,6 +171,33 @@ trait AESKW
         if ($padding_enabled === false && mb_strlen($key, '8bit') % 8 !== 0) {
             throw new InvalidArgumentException('Bad key size');
         }
+    }
+
+    /**
+     * The key-encryption key must have the size of the AES variant of the class: 16, 24 or 32 bytes. OpenSSL pads a
+     * shorter key with zero bytes and truncates a longer one, so an empty key is the all-zero key. The deprecation is
+     * triggered only after a successful operation, so that a caller trying several keys in turn is not warned about
+     * the ones that do not unwrap. A class of the application using this trait with a cipher not listed here is left
+     * alone.
+     */
+    private static function deprecateKekLength(string $kek): void
+    {
+        $expected = match (self::getMethod()) {
+            'aes-128-ecb' => 16,
+            'aes-192-ecb' => 24,
+            'aes-256-ecb' => 32,
+            default => null,
+        };
+        $length = mb_strlen($kek, '8bit');
+        if ($expected === null || $length === $expected) {
+            return;
+        }
+        @trigger_error(sprintf(
+            'Since spomky-labs/aes-key-wrap 7.1: Using a key-encryption key of %d bytes with "%s" is deprecated and will not be possible in 8.0.0: the key-encryption key must have exactly %d bytes.',
+            $length,
+            static::class,
+            $expected
+        ), E_USER_DEPRECATED);
     }
 
     private static function toXBits(int $bits, int $value): string

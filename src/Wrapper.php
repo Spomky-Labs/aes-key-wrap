@@ -7,7 +7,7 @@ namespace AESKW;
 interface Wrapper
 {
     /**
-     * @param string $kek             The Key Encryption Key
+     * @param string $kek             The Key Encryption Key: 16, 24 or 32 bytes for A128KW, A192KW or A256KW
      * @param string $key             The key to wrap
      * @param bool   $padding_enabled If false, the key to wrap must be a sequence of one or more 64-bit blocks (RFC3394 compliant), else the key size must be at least one octet (RFC5649 compliant)
      *
@@ -16,7 +16,7 @@ interface Wrapper
     public static function wrap(string $kek, string $key, bool $padding_enabled = false): string;
 
     /**
-     * @param string $kek             The Key Encryption Key
+     * @param string $kek             The Key Encryption Key: 16, 24 or 32 bytes for A128KW, A192KW or A256KW
      * @param string $key             The key to unwrap
      * @param bool   $padding_enabled If false, the AIV check must be RFC3394 compliant, else it must be RFC5649 or RFC3394 compliant
      *
