@@ -1,0 +1,34 @@
+# Vendored copy of https://github.com/laminas/automatic-releases/blob/1.28.0/action.yml
+#
+# The upstream action pins its own Docker image to the FLOATING major tag
+# `ghcr.io/laminas/automatic-releases:1`. That tag is not a semver version: it
+# moves with every 1.x release. So `uses: laminas/automatic-releases@1.28.0`
+# says nothing about what actually executes — whatever was last pushed to `:1`
+# runs, with this workflow's token and the release signing key in its
+# environment.
+#
+# Vendoring the definition is the only way to name a fixed image. GHCR has
+# published a versioned manifest for every release since 1.27.0, so the image
+# is pinned to the version of this definition. To refresh it after reviewing
+# an upstream release, update the version of the image below and the one
+# recorded in the comment.
+
+name: 'laminas/automatic-releases (version-pinned)'
+description: 'Automates automatic releases for semver-compliant repositories'
+
+inputs:
+  command-name:
+    description: |
+      Command to execute: one of
+       * `laminas:automatic-releases:release`
+       * `laminas:automatic-releases:create-merge-up-pull-request`
+       * `laminas:automatic-releases:switch-default-branch-to-next-minor`
+       * `laminas:automatic-releases:bump-changelog`
+       * `laminas:automatic-releases:create-milestones`
+    required: true
+
+runs:
+  using: 'docker'
+  image: 'docker://ghcr.io/laminas/automatic-releases:1.28.0'
+  args:
+    - ${{ inputs.command-name }}
