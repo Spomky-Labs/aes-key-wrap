@@ -25,6 +25,7 @@ use PhpCsFixer\Fixer\Strict\DeclareStrictTypesFixer;
 use PhpCsFixer\Fixer\Strict\StrictComparisonFixer;
 use PhpCsFixer\Fixer\Strict\StrictParamFixer;
 use PhpCsFixer\Fixer\Whitespace\ArrayIndentationFixer;
+use PhpCsFixer\Fixer\Whitespace\CompactNullableTypeDeclarationFixer;
 use Symplify\EasyCodingStandard\Config\ECSConfig;
 use Symplify\EasyCodingStandard\ValueObject\Set\SetList;
 
@@ -59,6 +60,7 @@ return ECSConfig::configure()
         LinebreakAfterOpeningTagFixer::class,
         CombineConsecutiveIssetsFixer::class,
         CombineConsecutiveUnsetsFixer::class,
+        CompactNullableTypeDeclarationFixer::class,
         NoSuperfluousElseifFixer::class,
         NoSuperfluousPhpdocTagsFixer::class,
         PhpdocTrimConsecutiveBlankLineSeparationFixer::class,
