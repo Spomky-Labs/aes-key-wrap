@@ -5,12 +5,17 @@
     cacheResultFile="../.phpunit.cache/test-results"
     colors="true"
     executionOrder="random"
+    resolveDependencies="true"
 >
     <testsuites>
-        <testsuite name="Test Suite">
+        <testsuite name="AES Key Wrap Test Suite">
             <directory suffix="Test.php">../tests</directory>
         </testsuite>
     </testsuites>
+    <php>
+        <ini name="display_errors" value="1" />
+        <ini name="error_reporting" value="-1" />
+    </php>
     <coverage>
         <include>
             <directory suffix=".php">../src</directory>

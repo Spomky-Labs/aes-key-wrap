@@ -137,7 +137,7 @@ jobs:
       - run: |
           composer dump-autoload --optimize --strict-psr
           composer validate --strict
-          composer normalize --dry-run --diff || true
+          composer normalize --dry-run --diff
 
   lint:
     name: "5️⃣ Syntax Check"
@@ -151,8 +151,11 @@ jobs:
           persist-credentials: false
       - run: composer exec -- parallel-lint src tests
 
-  check_licenses:
-    name: "6️⃣ License Check"
+  # No license check: the library depends on no package, so "composer licenses" has nothing to check, and
+  # "castor check-licenses" refuses to pass on an empty list.
+
+  deptrac:
+    name: "6️⃣ Architecture Layer Check (Deptrac)"
     needs: [prepare_dependencies]
     runs-on: ubuntu-latest
     container:
@@ -167,7 +170,7 @@ jobs:
             vendor
             ~/.composer/cache
           key: ${{ needs.prepare_dependencies.outputs.cache-key }}
-      - run: castor check-licenses
+      - run: castor deptrac
 
   tests:
     name: "🧪 Unit & Functional Tests (PHP ${{ matrix.php-version }})"
@@ -178,7 +181,7 @@ jobs:
       - rector
       - lint
       - validate
-      - check_licenses
+      - deptrac
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -215,7 +218,7 @@ jobs:
       - rector
       - lint
       - validate
-      - check_licenses
+      - deptrac
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -1,0 +1,10 @@
+parameters:
+  paths:
+    - '../src'
+  layers:
+    - name: 'AESKW'
+      collectors:
+        - type: 'classLike'
+          value: '^AESKW\\'
+  ruleset:
+    AESKW: ~

@@ -9,15 +9,20 @@
     displayDetailsOnTestsThatTriggerNotices="true"
     displayDetailsOnTestsThatTriggerWarnings="true"
     executionOrder="random"
+    resolveDependencies="true"
     failOnNotice="true"
     failOnWarning="true"
 >
     <coverage />
     <testsuites>
-        <testsuite name="Test Suite">
+        <testsuite name="AES Key Wrap Test Suite">
             <directory suffix="Test.php">../tests</directory>
         </testsuite>
     </testsuites>
+    <php>
+        <ini name="display_errors" value="1" />
+        <ini name="error_reporting" value="-1" />
+    </php>
     <source>
         <include>
             <directory suffix=".php">../src</directory>

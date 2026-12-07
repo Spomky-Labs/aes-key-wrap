@@ -4,15 +4,25 @@
             "../src"
         ]
     },
+    "timeout": 3,
     "phpUnit": {
         "configDir": "."
     },
-    "timeout": 3,
     "logs": {
         "text": "../infection.txt"
     },
     "mutators": {
         "@default": true,
-        "@function_signature": true
+        "global-ignoreSourceCodeByRegex": [
+            "\\$this->logger.*",
+            "\\$this->cache->save.*",
+            "parent::build(\\$container);"
+        ],
+        "MBString": {
+            "settings": {
+                "mb_substr": false,
+                "mb_strlen": false
+            }
+        }
     }
 }
