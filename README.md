@@ -1,56 +1,63 @@
-PHP AES Key Wrap
-================
+# AES Key Wrap
+
+AES key wrapping, with and without padding.
 
 [![CI](https://github.com/Spomky-Labs/aes-key-wrap/actions/workflows/ci.yml/badge.svg)](https://github.com/Spomky-Labs/aes-key-wrap/actions/workflows/ci.yml)
+[![Latest Stable Version](https://poser.pugx.org/spomky-labs/aes-key-wrap/v)](https://packagist.org/packages/spomky-labs/aes-key-wrap)
+[![Total Downloads](https://poser.pugx.org/spomky-labs/aes-key-wrap/downloads)](https://packagist.org/packages/spomky-labs/aes-key-wrap)
+[![License](https://poser.pugx.org/spomky-labs/aes-key-wrap/license)](https://packagist.org/packages/spomky-labs/aes-key-wrap)
 
-[![Latest Stable Version](https://poser.pugx.org/Spomky-Labs/aes-key-wrap/v/stable.png)](https://packagist.org/packages/Spomky-Labs/aes-key-wrap)
-[![Total Downloads](https://poser.pugx.org/Spomky-Labs/aes-key-wrap/downloads.png)](https://packagist.org/packages/Spomky-Labs/aes-key-wrap)
-[![Latest Unstable Version](https://poser.pugx.org/Spomky-Labs/aes-key-wrap/v/unstable.png)](https://packagist.org/packages/Spomky-Labs/aes-key-wrap)
-[![License](https://poser.pugx.org/Spomky-Labs/aes-key-wrap/license.png)](https://packagist.org/packages/Spomky-Labs/aes-key-wrap)
+A PHP library that wraps and unwraps keys with AES according to [RFC 3394](https://datatracker.ietf.org/doc/html/rfc3394)
+(AES Key Wrap Algorithm) and [RFC 5649](https://datatracker.ietf.org/doc/html/rfc5649) (AES Key Wrap with Padding
+Algorithm), with 128, 192 and 256-bit key encryption keys: `AESKW\A128KW`, `AESKW\A192KW` and `AESKW\A256KW`.
 
-This library provides an implementation of the [RFC 3394 (Advanced Encryption Standard (AES) Key Wrap Algorithm)](https://tools.ietf.org/html/rfc3394) and the [RFC 5649 (Advanced Encryption Standard (AES) Key Wrap with Padding Algorithm)](https://tools.ietf.org/html/rfc5649).
+## Installation
 
-# The Release Process
-
-The release process [is described here](doc/Release.md).
-
-# Prerequisites
-
-This library needs at least `PHP 8.0`.
-It is tested with `8.0` to `8.6`.
-
-# Installation
-
-The preferred way to install this library is to rely on Composer:
-
-```sh
+```bash
 composer require spomky-labs/aes-key-wrap
 ```
 
-# How to use
+**Requirements:**
+- PHP 8.0 or higher (tested with PHP 8.0 to 8.6)
+- ext-openssl
+- ext-mbstring
 
-Take a look at [How to use](doc/Use.md) to use this library.
+This project follows [semantic versioning](http://semver.org/) strictly.
 
-# Support
+## Documentation
 
-I bring solutions to your problems and answer your questions.
+The documentation is at **<https://docs.spomky-labs.com/aes-key-wrap/>**, one version per maintained branch.
 
-If you really love that project and the work I have done or if you want I prioritize your issues, then you can help me out for a couple of :beers: or more!
+* [Installation](https://docs.spomky-labs.com/aes-key-wrap/latest/the-project/installation/)
+* [Usage](https://docs.spomky-labs.com/aes-key-wrap/latest/usage/) — wrapping and unwrapping a key, with or without padding.
+* [Contributing](https://docs.spomky-labs.com/aes-key-wrap/latest/the-project/contributing/)
+* [The release process](https://docs.spomky-labs.com/aes-key-wrap/latest/the-project/the-release-process/)
 
-[Become a sponsor](https://github.com/sponsors/Spomky)
+## Contributing
 
-Or
+Contributions are welcome! Here's how you can help:
 
-[![Become a Patreon](https://c5.patreon.com/external/logo/become_a_patron_button.png)](https://www.patreon.com/FlorentMorselli)
+- Report bugs and request features via [GitHub Issues](https://github.com/Spomky-Labs/aes-key-wrap/issues)
+- Fix [issues labeled "help wanted"](https://github.com/Spomky-Labs/aes-key-wrap/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+- Improve documentation
+- Submit pull requests
 
-# Contributing
+Please read our [contribution guidelines](.github/CONTRIBUTING.md) before submitting.
 
-Requests for new features, bug fixed and all other ideas to make this library useful are welcome. [Please follow these best practices](doc/Contributing.md).
+If you discover a security vulnerability, please **do not use the bug tracker**: follow the
+[security policy](SECURITY.md) instead.
 
-If you discover a security vulnerability within the project, please **don't use the bug tracker and don't publish it publicly**.
-Instead, all security issues must be sent to security [at] spomky-labs.com.
+## Support
 
+If you find this project valuable, consider supporting its development:
 
-# Licence
+- [Become a GitHub Sponsor](https://github.com/sponsors/Spomky)
+- [Support via Patreon](https://www.patreon.com/FlorentMorselli)
 
-This software is release under [MIT licence](LICENSE).
+## License
+
+This project is released under the [MIT License](LICENSE).
+
+---
+
+**Maintained by:** [Florent Morselli](https://github.com/Spomky) and [contributors](https://github.com/Spomky-Labs/aes-key-wrap/contributors)

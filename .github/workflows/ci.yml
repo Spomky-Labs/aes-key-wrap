@@ -285,7 +285,7 @@ jobs:
           persist-credentials: false
       - name: Check exported files
         run: |
-          EXPECTED="LICENSE,SECURITY.md,composer.json"
+          EXPECTED="CODE_OF_CONDUCT.md,LICENSE,README.md,RELEASES.md,SECURITY.md,composer.json"
           CURRENT=$(git archive HEAD | tar --list | grep -v '/$' | grep -Ev '^src/' | sort | paste -sd "," -)
           echo "CURRENT = ${CURRENT}"
           echo "EXPECTED = ${EXPECTED}"
